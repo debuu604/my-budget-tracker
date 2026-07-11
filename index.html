@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ Gen Z Notion Budget Workspace</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Plus Jakarta Sans & JetBrains Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0f1115;
+            color: #e4e6eb;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom Scrollbar to look sleek like Notion */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #161920;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2f3441;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f4556;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- Notion-Style Sidebar -->
+    <aside class="w-full md:w-64 bg-[#161920] border-b md:border-b-0 md:border-r border-[#262b37] flex flex-col justify-between shrink-0">
+        <div>
+            <!-- Workspace Title -->
+            <div class="p-6 border-b border-[#262b37] flex items-center gap-3">
+                <span class="text-2xl">💸</span>
+                <div>
+                    <h1 class="font-bold text-md leading-tight text-white">GenZ Capital</h1>
+                    <span class="text-xs text-gray-400 font-medium">Notion Budget Workspace</span>
+                </div>
+            </div>
+
+            <!-- Page Navigation -->
+            <nav class="p-4 space-y-1">
+                <div class="text-xs font-semibold text-gray-500 px-3 mb-2 uppercase tracking-wider">Pages</div>
+                <a href="#dashboard" onclick="switchTab('dashboard')" id="nav-dashboard" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors bg-[#262b37] text-white">
+                    <span>📊</span> Budget Dashboard
+                </a>
+                <a href="#ledger" onclick="switchTab('ledger')" id="nav-ledger" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:bg-[#1e222b] hover:text-white transition-colors">
+                    <span>📝</span> Daily Swipe Ledger
+                </a>
+            </nav>
+        </div>
+
+        <!-- Quick Info / Vibe Check -->
+        <div class="p-4 border-t border-[#262b37] hidden md:block">
+            <div class="bg-[#1e222b] p-3.5 rounded-xl border border-[#2d3343]">
+                <p class="text-xs text-gray-400 font-medium uppercase mb-1">Financial Energy</p>
+                <p id="sidebar-vibe" class="text-sm font-semibold text-emerald-400">✨ Giving responsible</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Workspace Container -->
+    <main class="flex-1 flex flex-col overflow-y-auto max-h-screen">
+        
+        <!-- Header Controls -->
+        <header class="bg-[#12141c] border-b border-[#262b37] p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+                <span class="text-xs font-semibold text-indigo-400 uppercase tracking-wider">Interactive Planner</span>
+                <h2 class="text-2xl font-extrabold text-white tracking-tight">Vibe Check & Budget Controls</h2>
+            </div>
+            
+            <!-- Quick Income & Strategy Setters -->
+            <div class="flex flex-wrap gap-3 items-center w-full sm:w-auto">
+                <div class="flex flex-col">
+                    <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Net Monthly Income</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">$</span>
+                        <input type="number" id="monthly-income-input" oninput="updateIncome(this.value)" class="bg-[#161920] border border-[#262b37] rounded-lg pl-7 pr-3 py-1.5 text-sm font-bold text-white focus:outline-none focus:border-indigo-500 w-32" value="3000">
+                    </div>
+                </div>
+                <div class="flex flex-col">
+                    <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Budgeting Strategy</label>
+                    <select id="budget-strategy-select" onchange="applyStrategy(this.value)" class="bg-[#161920] border border-[#262b37] rounded-lg px-3 py-1.5 text-sm font-medium text-white focus:outline-none focus:border-indigo-500">
+                        <option value="balanced">Balanced Vibe (50/30/20)</option>
+                        <option value="loud">Loud Budgeting (40/20/40)</option>
+                        <option value="soft">Soft Saving (60/30/10)</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page 1: Dashboard -->
+        <section id="tab-dashboard" class="p-6 space-y-6">
+            
+            <!-- Strategic Highlight Tip -->
+            <div class="bg-gradient-to-r from-indigo-900/40 to-purple-900/40 border border-indigo-500/30 p-5 rounded-2xl flex items-start gap-4">
+                <span class="text-3xl">💡</span>
+                <div>
+                    <h3 class="font-bold text-indigo-300 text-sm">Strategy Breakdown</h3>
+                    <p id="strategy-tip" class="text-xs text-gray-300 mt-1 leading-relaxed">Balanced Vibe is the meta. 20% to savings is giving responsible main character energy.</p>
+                </div>
+            </div>
+
+            <!-- Vibe Check Categories (Gallery View Cards) -->
+            <div>
+                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Vibe Categories (Gallery Cards)</h3>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Need Card -->
+                    <div class="bg-[#161920] border border-[#262b37] rounded-2xl overflow-hidden hover:border-indigo-500/50 transition-all p-5 flex flex-col justify-between h-56 relative group">
+                        <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 text-6xl transition-opacity">🛒</div>
+                        <div>
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-lg">🛒</span>
+                                <h4 class="font-bold text-white text-lg">Adulting & Survival</h4>
+                            </div>
+                            <p class="text-xs text-gray-400 font-medium">Rent, Wi-Fi, food, insurance, transit.</p>
+                        </div>
+                        <div class="space-y-3 mt-4">
+                            <div class="flex justify-between items-baseline">
+                                <span class="text-xs font-semibold text-gray-400">Left to Spend</span>
+                                <span id="needs-left-vibe" class="text-sm font-bold">Checking...</span>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-[11px] text-gray-400 font-semibold">
+                                    <span id="needs-allocation-label">50% Allocation</span>
+                                    <span id="needs-spend-summary">$0 / $0</span>
+                                </div>
+                                <!-- Progress bar -->
+                                <div class="w-full bg-[#262b37] h-2.5 rounded-full overflow-hidden">
+                                    <div id="needs-progress-bar" class="bg-indigo-500 h-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                                <div id="needs-emoji-progress-bar" class="mono text-[10px] text-gray-400 truncate mt-1">⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ 0%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Want Card -->
+                    <div class="bg-[#161920] border border-[#262b37] rounded-2xl overflow-hidden hover:border-emerald-500/50 transition-all p-5 flex flex-col justify-between h-56 relative group">
+                        <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 text-6xl transition-opacity">💅</div>
+                        <div>
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-lg">💅</span>
+                                <h4 class="font-bold text-white text-lg">Vibe Check & Treats</h4>
+                            </div>
+                            <p class="text-xs text-gray-400 font-medium">Concerts, dining, clothes, rewards.</p>
+                        </div>
+                        <div class="space-y-3 mt-4">
+                            <div class="flex justify-between items-baseline">
+                                <span class="text-xs font-semibold text-gray-400">Left to Spend</span>
+                                <span id="wants-left-vibe" class="text-sm font-bold">Checking...</span>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-[11px] text-gray-400 font-semibold">
+                                    <span id="wants-allocation-label">30% Allocation</span>
+                                    <span id="wants-spend-summary">$0 / $0</span>
+                                </div>
+                                <div class="w-full bg-[#262b37] h-2.5 rounded-full overflow-hidden">
+                                    <div id="wants-progress-bar" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                                <div id="wants-emoji-progress-bar" class="mono text-[10px] text-gray-400 truncate mt-1">⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ 0%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Savings Card -->
+                    <div class="bg-[#161920] border border-[#262b37] rounded-2xl overflow-hidden hover:border-amber-500/50 transition-all p-5 flex flex-col justify-between h-56 relative group">
+                        <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 text-6xl transition-opacity">💰</div>
+                        <div>
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-lg">💰</span>
+                                <h4 class="font-bold text-white text-lg">Future Me & Cushion</h4>
+                            </div>
+                            <p class="text-xs text-gray-400 font-medium">HYSAs, investments, safety deposits.</p>
+                        </div>
+                        <div class="space-y-3 mt-4">
+                            <div class="flex justify-between items-baseline">
+                                <span class="text-xs font-semibold text-gray-400">Left to Spend</span>
+                                <span id="savings-left-vibe" class="text-sm font-bold">Checking...</span>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-[11px] text-gray-400 font-semibold">
+                                    <span id="savings-allocation-label">20% Allocation</span>
+                                    <span id="savings-spend-summary">$0 / $0</span>
+                                </div>
+                                <div class="w-full bg-[#262b37] h-2.5 rounded-full overflow-hidden">
+                                    <div id="savings-progress-bar" class="bg-amber-500 h-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                                <div id="savings-emoji-progress-bar" class="mono text-[10px] text-gray-400 truncate mt-1">⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ 0%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Quick Log Panel & Vibe Analytics -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Swipe Fast Add Form -->
+                <div class="bg-[#161920] border border-[#262b37] p-6 rounded-2xl lg:col-span-2 space-y-4">
+                    <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">⚡ Quick-Log Swipe Transaction</h3>
+                    
+                    <form id="transaction-form" onsubmit="handleLogTransaction(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="flex flex-col">
+                            <label class="text-xs font-semibold text-gray-400 mb-1.5">What did you buy? / Swiped for</label>
+                            <input type="text" id="tx-item" required placeholder="Matcha Latte 🍵, Uber..." class="bg-[#1e222b] border border-[#2d3343] rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500">
+                        </div>
+                        
+                        <div class="flex flex-col">
+                            <label class="text-xs font-semibold text-gray-400 mb-1.5">Damage / Cost ($)</label>
+                            <input type="number" step="0.01" min="0.01" id="tx-amount" required placeholder="6.50" class="bg-[#1e222b] border border-[#2d3343] rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500">
+                        </div>
+                        
+                        <div class="flex flex-col">
+                            <label class="text-xs font-semibold text-gray-400 mb-1.5">Vibe Category Relational Link</label>
+                            <select id="tx-category" class="bg-[#1e222b] border border-[#2d3343] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 font-semibold">
+                                <option value="needs">🛒 Adulting & Survival</option>
+                                <option value="wants">💅 Vibe Check & Treats</option>
+                                <option value="savings">💰 Future Me & Cushion</option>
+                            </select>
+                        </div>
+
+                        <div class="sm:col-span-3 flex justify-end">
+                            <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm px-6 py-3 rounded-xl shadow-lg transition-colors flex items-center gap-2">
+                                💸 Swipe Card / Log Expense
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Quick Preset Badges -->
+                    <div class="pt-2">
+                        <p class="text-xs font-bold text-gray-500 mb-2">Common damage presets:</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="applyPreset('🍵 Matcha Latte', 6.50, 'wants')" class="bg-[#1e222b] border border-[#2d3343] hover:border-gray-500 text-xs text-gray-300 px-3 py-1.5 rounded-lg transition-all">🍵 Matcha Latte ($6.50)</button>
+                            <button onclick="applyPreset('🛍️ Thrift Shop Find', 34.00, 'wants')" class="bg-[#1e222b] border border-[#2d3343] hover:border-gray-500 text-xs text-gray-300 px-3 py-1.5 rounded-lg transition-all">🛍️ Thrift Find ($34.00)</button>
+                            <button onclick="applyPreset('🍔 Late Night McD\'s', 14.50, 'wants')" class="bg-[#1e222b] border border-[#2d3343] hover:border-gray-500 text-xs text-gray-300 px-3 py-1.5 rounded-lg transition-all">🍔 Late Night Munchies ($14.50)</button>
+                            <button onclick="applyPreset('🚇 Transit Card Topup', 25.00, 'needs')" class="bg-[#1e222b] border border-[#2d3343] hover:border-gray-500 text-xs text-gray-300 px-3 py-1.5 rounded-lg transition-all">🚇 Subway Swipes ($25.00)</button>
+                            <button onclick="applyPreset('📱 Phone Bill', 45.00, 'needs')" class="bg-[#1e222b] border border-[#2d3343] hover:border-gray-500 text-xs text-gray-300 px-3 py-1.5 rounded-lg transition-all">📱 Phone Bill ($45.00)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ledger Quick Glance -->
+                <div class="bg-[#161920] border border-[#262b37] p-6 rounded-2xl flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">🕒 Recent Swipes</h3>
+                            <a href="#ledger" onclick="switchTab('ledger')" class="text-xs text-indigo-400 font-bold hover:underline">View All</a>
+                        </div>
+                        <div id="quick-glance-list" class="space-y-3 divide-y divide-[#262b37]">
+                            <!-- Appended items appear here dynamically -->
+                        </div>
+                    </div>
+                    
+                    <div class="pt-4 border-t border-[#262b37] flex justify-between items-center text-xs text-gray-400">
+                        <span>Month Net Outflow</span>
+                        <span id="net-total-spent" class="font-bold text-white text-sm">$0.00</span>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Page 2: Swipe Ledger Table -->
+        <section id="tab-ledger" class="p-6 space-y-6 hidden">
+            
+            <div class="flex justify-between items-center">
+                <div>
+                    <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Relation Database View</h3>
+                    <h2 class="text-xl font-bold text-white">Daily Swipe Ledger Table</h2>
+                </div>
+                <button onclick="clearAllTransactions()" class="text-xs font-bold bg-rose-500/10 border border-rose-500/30 text-rose-400 px-4 py-2 rounded-xl hover:bg-rose-500 hover:text-white transition-all">
+                    🗑️ Wipe All Ledger Transactions
+                </button>
+            </div>
+
+            <!-- Table Card -->
+            <div class="bg-[#161920] border border-[#262b37] rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-[#262b37] text-gray-400 text-xs font-bold uppercase bg-[#1e222b]/50">
+                                <th class="py-4 px-6">Item / Swiped Name</th>
+                                <th class="py-4 px-6">Cost / Damage ($)</th>
+                                <th class="py-4 px-6">Relational Category Tag</th>
+                                <th class="py-4 px-6">Date logged</th>
+                                <th class="py-4 px-6 text-right">Settings</th>
+                            </tr>
+                        </thead>
+                        <tbody id="full-ledger-rows" class="divide-y divide-[#262b37]/50 text-sm">
+                            <!-- Table rows filled dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Empty State -->
+                <div id="ledger-empty-state" class="p-12 text-center flex flex-col items-center justify-center space-y-3">
+                    <span class="text-5xl">🛍️</span>
+                    <h4 class="font-bold text-white text-sm">No expenses logged this month yet.</h4>
+                    <p class="text-xs text-gray-400 max-w-sm">Use the Dashboard swipe widget or click presets to instantly simulate real transactions rolling up into your main Notion relational budget!</p>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        // Budget strategies structure mapped with direct mathematical percentages and tips
+        const STRATEGIES = {
+            balanced: {
+                ratios: { needs: 0.5, wants: 0.3, savings: 0.2 },
+                tip: "Balanced Vibe is the meta. 20% to savings is giving responsible main character energy.",
+                sidebar: "✨ Giving responsible main character"
+            },
+            loud: {
+                ratios: { needs: 0.4, wants: 0.2, savings: 0.4 },
+                tip: "Loud Budgeting is in. Saying 'I can't go out, I'm reaching my 40% goal' is a major flex.",
+                sidebar: "🤫 Silent flex saving"
+            },
+            soft: {
+                ratios: { needs: 0.6, wants: 0.3, savings: 0.1 },
+                tip: "Soft Saving is for the vibes and experiences. Just make sure 'Future You' has enough for a rainy day.",
+                sidebar: "🌅 Experience-rich layout"
+            }
+        };
+
+        // App State Manager
+        let budgetState = {
+            income: 3000,
+            strategy: 'balanced',
+            transactions: []
+        };
+
+        // Load Persisted Data
+        function loadSavedState() {
+            const saved = localStorage.getItem('genz_budget_state');
+            if (saved) {
+                try {
+                    budgetState = JSON.parse(saved);
+                    document.getElementById('monthly-income-input').value = budgetState.income;
+                    document.getElementById('budget-strategy-select').value = budgetState.strategy;
+                } catch (e) {
+                    console.error("Local state parse fail, falling back to default reset", e);
+                }
+            } else {
+                // Pre-populate with standard sample transactions for dynamic visual feedback immediately
+                budgetState.transactions = [
+                    { id: 1, item: "Rent & Utilities 🏠", amount: 1200.00, category: "needs", date: getFormattedDate() },
+                    { id: 2, item: "Iced Caramel Macchiato ☕", amount: 7.25, category: "wants", date: getFormattedDate() },
+                    { id: 3, item: "Vintage Leather Jacket 🧥", amount: 65.00, category: "wants", date: getFormattedDate() },
+                    { id: 4, item: "HYSA Auto-Transfer 🐷", amount: 200.00, category: "savings", date: getFormattedDate() }
+                ];
+            }
+            renderAll();
+        }
+
+        // Save State
+        function saveState() {
+            localStorage.setItem('genz_budget_state', JSON.stringify(budgetState));
+        }
+
+        // Helper Date Generator
+        function getFormattedDate() {
+            const d = new Date();
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        // Dynamic State Controllers
+        function updateIncome(value) {
+            const num = parseFloat(value);
+            budgetState.income = isNaN(num) || num <= 0 ? 0 : num;
+            renderAll();
+            saveState();
+        }
+
+        function applyStrategy(strategyKey) {
+            budgetState.strategy = strategyKey;
+            renderAll();
+            saveState();
+        }
+
+        function applyPreset(item, amount, category) {
+            addTransaction(item, amount, category);
+        }
+
+        function handleLogTransaction(event) {
+            event.preventDefault();
+            const itemInput = document.getElementById('tx-item');
+            const amtInput = document.getElementById('tx-amount');
+            const catInput = document.getElementById('tx-category');
+
+            addTransaction(itemInput.value, parseFloat(amtInput.value), catInput.value);
+
+            // Clean inputs
+            itemInput.value = '';
+            amtInput.value = '';
+        }
+
+        function addTransaction(item, amount, category) {
+            if (isNaN(amount) || amount <= 0) return;
+            
+            const newTx = {
+                id: Date.now(),
+                item: item || "Mystery Swipe 💳",
+                amount: parseFloat(amount),
+                category: category,
+                date: getFormattedDate()
+            };
+
+            budgetState.transactions.unshift(newTx);
+            renderAll();
+            saveState();
+        }
+
+        function deleteTransaction(id) {
+            budgetState.transactions = budgetState.transactions.filter(t => t.id !== id);
+            renderAll();
+            saveState();
+        }
+
+        function clearAllTransactions() {
+            if (confirm("Are you sure you want to clear your entire ledger? This resets all relational spending logic.")) {
+                budgetState.transactions = [];
+                renderAll();
+                saveState();
+            }
+        }
+
+        // Layout Rendering Engine
+        function renderAll() {
+            const config = STRATEGIES[budgetState.strategy];
+            const income = budgetState.income;
+
+            // Display top level metadata
+            document.getElementById('strategy-tip').textContent = config.tip;
+            document.getElementById('sidebar-vibe').textContent = config.sidebar;
+
+            // Recalculate Category Rollup Values
+            const rollups = { needs: 0, wants: 0, savings: 0 };
+            budgetState.transactions.forEach(t => {
+                if (rollups[t.category] !== undefined) {
+                    rollups[t.category] += t.amount;
+                }
+            });
+
+            // Calculate limits and update Category Cards
+            ['needs', 'wants', 'savings'].forEach(cat => {
+                const limit = income * config.ratios[cat];
+                const spent = rollups[cat];
+                const left = limit - spent;
+                
+                // Update Label allocation titles
+                document.getElementById(`${cat}-allocation-label`).textContent = `${config.ratios[cat] * 100}% Allocation ($${limit.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0})})`;
+                
+                // Update spend ratios
+                document.getElementById(`${cat}-spend-summary`).textContent = `$${spent.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} spent`;
+
+                // Render Progress Bar
+                const percent = limit > 0 ? Math.min(100, (spent / limit) * 100) : 0;
+                document.getElementById(`${cat}-progress-bar`).style.width = `${percent}%`;
+
+                // Render Emoji progress bar (Notion 2.0 visual style)
+                const filledCount = Math.round((percent / 100) * 10);
+                const emptyCount = 10 - filledCount;
+                const emojiBar = "🟩".repeat(filledCount) + "⬜".repeat(emptyCount) + ` ${Math.round(percent)}%`;
+                document.getElementById(`${cat}-emoji-progress-bar`).textContent = emojiBar;
+
+                // Format "Left to Spend" status vibe check
+                const leftEl = document.getElementById(`${cat}-left-vibe`);
+                if (left < 0) {
+                    leftEl.textContent = `💸 Over by $${Math.abs(left).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+                    leftEl.className = "text-sm font-bold text-rose-500 bg-rose-500/10 px-2.5 py-0.5 rounded-full";
+                } else {
+                    leftEl.textContent = `✅ $${left.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} remaining`;
+                    leftEl.className = "text-sm font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full";
+                }
+            });
+
+            // Update Net Spent totals
+            const totalOutflow = Object.values(rollups).reduce((a, b) => a + b, 0);
+            document.getElementById('net-total-spent').textContent = `$${totalOutflow.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+
+            // Render Recent Glance (Dashboard Sidebar)
+            const glanceList = document.getElementById('quick-glance-list');
+            glanceList.innerHTML = '';
+            const recent = budgetState.transactions.slice(0, 5);
+            
+            if (recent.length === 0) {
+                glanceList.innerHTML = `<p class="text-xs text-gray-500 py-4 text-center">Empty ledger...</p>`;
+            } else {
+                recent.forEach(t => {
+                    const iconMap = { needs: '🛒', wants: '💅', savings: '💰' };
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = "flex justify-between items-center py-2.5 text-xs first:pt-0";
+                    itemDiv.innerHTML = `
+                        <div class="flex items-center gap-2">
+                            <span>${iconMap[t.category]}</span>
+                            <div>
+                                <p class="font-bold text-white max-w-[120px] truncate">${t.item}</p>
+                                <p class="text-[10px] text-gray-500 font-medium">${t.date}</p>
+                            </div>
+                        </div>
+                        <span class="mono font-bold text-rose-400">-$${t.amount.toFixed(2)}</span>
+                    `;
+                    glanceList.appendChild(itemDiv);
+                });
+            }
+
+            // Render Ledger View Table
+            const tableRows = document.getElementById('full-ledger-rows');
+            const emptyState = document.getElementById('ledger-empty-state');
+            tableRows.innerHTML = '';
+
+            if (budgetState.transactions.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                budgetState.transactions.forEach(t => {
+                    const row = document.createElement('tr');
+                    row.className = "hover:bg-[#1e222b]/40 transition-colors border-b border-[#262b37]/40";
+                    
+                    const catLabelMap = { 
+                        needs: '<span class="px-2 py-1 rounded-md text-xs font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">🛒 Adulting</span>',
+                        wants: '<span class="px-2 py-1 rounded-md text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">💅 Vibe Check</span>',
+                        savings: '<span class="px-2 py-1 rounded-md text-xs font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">💰 Future Me</span>'
+                    };
+
+                    row.innerHTML = `
+                        <td class="py-4 px-6 font-bold text-white flex items-center gap-2">${t.item}</td>
+                        <td class="py-4 px-6 mono font-bold text-rose-400">-$${t.amount.toFixed(2)}</td>
+                        <td class="py-4 px-6">${catLabelMap[t.category]}</td>
+                        <td class="py-4 px-6 text-gray-400 font-medium">${t.date}</td>
+                        <td class="py-4 px-6 text-right">
+                            <button onclick="deleteTransaction(${t.id})" class="text-xs font-bold text-rose-400 bg-rose-500/5 hover:bg-rose-500 hover:text-white px-2.5 py-1.5 rounded-lg transition-all border border-rose-500/10">
+                                Delete
+                            </button>
+                        </td>
+                    `;
+                    tableRows.appendChild(row);
+                });
+            }
+        }
+
+        // Tab Swapping Controller
+        function switchTab(tabId) {
+            const tabs = ['dashboard', 'ledger'];
+            tabs.forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                const nav = document.getElementById(`nav-${t}`);
+                if (t === tabId) {
+                    el.classList.remove('hidden');
+                    nav.className = "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors bg-[#262b37] text-white";
+                } else {
+                    el.classList.add('hidden');
+                    nav.className = "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:bg-[#1e222b] hover:text-white transition-colors";
+                }
+            });
+        }
+
+        // Self Initializer
+        window.onload = function() {
+            loadSavedState();
+            
+            // Check hash on load to open direct tab
+            const hash = window.location.hash.replace('#', '');
+            if (hash === 'ledger') switchTab('ledger');
+        };
+    </script>
+</body>
+</html>
